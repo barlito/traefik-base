@@ -8,7 +8,7 @@
 #
 # Both iptables backends (nft + legacy) are shipped; the script picks the one
 # dockerd actually uses by looking for the DOCKER chain.
-FROM alpine:3.22
+FROM alpine:3.24
 
 RUN apk add --no-cache iptables
 
