@@ -9,7 +9,7 @@
 #
 # The ban database is kept OUT of the image on a named volume mounted at
 # /data/db (see docker-compose.fail2ban.yml).
-FROM crazymax/fail2ban:1.1.0
+FROM crazymax/fail2ban:1.1.1
 
 # logrotate for the Traefik access log (nothing else rotates it: it lives on a
 # host bind mount and Traefik never rotates its own logs). Runs via busybox
