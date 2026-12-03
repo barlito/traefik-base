@@ -28,6 +28,11 @@ access_control:
       policy: one_factor
     - domain: 'second-brain-admin.local.barlito.fr'
       policy: deny
+    - domain: 'ops-admin.local.barlito.fr'
+      subject: 'group:admins'
+      policy: one_factor
+    - domain: 'ops-admin.local.barlito.fr'
+      policy: deny
     - domain: '*.local.barlito.fr'
       policy: one_factor
 
