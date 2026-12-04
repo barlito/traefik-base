@@ -51,6 +51,7 @@ services:
         - traefik.http.services.dummy-svc.loadbalancer.server.port=9999
     networks:
       - traefik_proxy
+      - admin_edge
 
   # Read-only Docker/Swarm API proxy in front of the raw socket. Traefik's
   # Swarm provider talks to this over TCP (tcp://dockerproxy:2375) instead of
@@ -112,4 +113,21 @@ networks:
   traefik_proxy:
     driver: overlay
     attachable: true
-
+  # Dedicated edge network for the admin UIs that trust an identity header
+  # (Grafana Remote-User, Dozzle Remote-User). ONLY Traefik, Grafana and Dozzle
+  # may join it: every app stack joins traefik_proxy, so a header-trusting UI on
+  # that network could be called directly with a forged `Remote-User` header.
+  # Fixed name and subnet so Grafana can whitelist the subnet
+  # (GF_AUTH_PROXY_WHITELIST) and observability-stack can reference it as
+  # `external: true`. 10.254.250.0/24 sits at the far end of the 10.0.0.0/8
+  # range Swarm hands out to overlays (sequential /24s from 10.0.0.0) and does
+  # not overlap WireGuard (10.8.0.0/24) nor the Docker bridge pools (172.16/12,
+  # 192.168/16). Never attach an application stack to this network.
+  # NOT attachable: Swarm services can join it, standalone containers cannot.
+  # `docker stack deploy` never modifies the ipam of an existing network.
+  admin_edge:
+    name: traefik_admin_edge
+    driver: overlay
+    ipam:
+      config:
+        - subnet: 10.254.250.0/24

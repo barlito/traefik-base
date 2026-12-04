@@ -104,6 +104,25 @@ running Traefik. Fine here: Traefik is pinned to a single manager replica.
 
 The Makefile automatically detects your environment and deploys the correct configuration.
 
+### Admin edge network (`traefik_admin_edge`)
+
+Some UIs trust an identity header set by Traefik/Authelia (Grafana and Dozzle
+read `Remote-User`). Every application stack joins `traefik_traefik_proxy`, so
+a header-trusting UI on that network can be called directly by any container
+with a forged `Remote-User` header. Those UIs therefore live on a dedicated
+overlay instead:
+
+| | |
+|---|---|
+| Name | `traefik_admin_edge` (fixed, created by this stack, NOT attachable: only Swarm services can join, no standalone `docker run --network`) |
+| Subnet | `10.254.250.0/24` (fixed, so Grafana can whitelist it) |
+| Members | Traefik, Grafana, Dozzle. **Nothing else, never an application stack.** |
+
+Services on it must set the label `traefik.swarm.network=traefik_admin_edge`
+(they are not on `traefik_traefik_proxy`, and Traefik otherwise picks a network
+arbitrarily when a service is on several). `docker stack deploy` never modifies the subnet of an existing network. Deploy this stack first: the
+network must exist before observability-stack references it as external.
+
 ## Configuration
 
 ### Environment Variables
