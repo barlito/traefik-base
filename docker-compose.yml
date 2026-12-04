@@ -123,10 +123,11 @@ networks:
   # range Swarm hands out to overlays (sequential /24s from 10.0.0.0) and does
   # not overlap WireGuard (10.8.0.0/24) nor the Docker bridge pools (172.16/12,
   # 192.168/16). Never attach an application stack to this network.
+  # NOT attachable: Swarm services can join it, standalone containers cannot.
+  # `docker stack deploy` never modifies the ipam of an existing network.
   admin_edge:
     name: traefik_admin_edge
     driver: overlay
-    attachable: true
     ipam:
       config:
         - subnet: 10.254.250.0/24

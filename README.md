@@ -114,13 +114,13 @@ overlay instead:
 
 | | |
 |---|---|
-| Name | `traefik_admin_edge` (fixed, created by this stack, attachable) |
+| Name | `traefik_admin_edge` (fixed, created by this stack, NOT attachable: only Swarm services can join, no standalone `docker run --network`) |
 | Subnet | `10.254.250.0/24` (fixed, so Grafana can whitelist it) |
 | Members | Traefik, Grafana, Dozzle. **Nothing else, never an application stack.** |
 
 Services on it must set the label `traefik.swarm.network=traefik_admin_edge`
 (they are not on `traefik_traefik_proxy`, and Traefik otherwise picks a network
-arbitrarily when a service is on several). Deploy this stack first: the
+arbitrarily when a service is on several). `docker stack deploy` never modifies the subnet of an existing network. Deploy this stack first: the
 network must exist before observability-stack references it as external.
 
 ## Configuration
