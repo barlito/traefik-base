@@ -99,7 +99,7 @@ make firewall-flush    # remove the rules — host back to Docker defaults
 Verify from outside (e.g. from home, NOT through the VPN):
 
 ```bash
-nmap -p 80,443,3333,32400,2022,5432 <server-ip>   # expect: 80,443,3333,32400,2022 open, anything else filtered
+nmap -p 80,443,3333,32400,2022,5432 <server-ip>   # expect: 80,443,3333,32400 open, anything else (2022, 5432) filtered
 nmap -sU -p 7777,7778 <server-ip>                 # expect: open|filtered once the ARK server runs
 ```
 
@@ -123,11 +123,13 @@ Everything is an env var on the container (defaults in the script):
 | `FW_IPV6` | `true` | mirror the policy on IPv6 with `ip6tables` (see [IPv6](#ipv6)) |
 
 `docker-compose.firewall.yml` overrides two of them to open **Plex on
-32400/tcp**, the **Pelican wings SFTP on 2022/tcp** and **ARK: Survival
-Ascended on 7777-7778/udp** (game + peer port, peer is always game+1):
-`FW_DOCKER_ALLOW_TCP=80,443,32400,2022` /
+32400/tcp** and **ARK: Survival Ascended on 7777-7778/udp** (game + peer
+port, peer is always game+1):
+`FW_DOCKER_ALLOW_TCP=80,443,32400` /
 `FW_DOCKER_ALLOW_UDP=444,51820,7777,7778`. The wings HTTP API (8080) stays
-behind Traefik and the ASA RCON (37015) stays closed — internal use only.
+behind Traefik, the Pelican wings SFTP (2022/tcp) is deliberately closed (the
+panel file manager goes through the HTTP API) and the ASA RCON (37015) stays
+closed — internal use only.
 
 **`DOCKER-USER` only — a host allow would be dead weight.** `ss -tlnp` shows
 dockerd listening on `*:32400`, which is misleading: `plex_plex` is a Swarm
